@@ -77,8 +77,5 @@ class PairingCodes:
     def drop(self, code: str) -> None:
         self._codes.pop(code, None)
 
-    def drop_device(self, device: Any) -> None:
-        self._codes = {c: p for c, p in self._codes.items() if p.device is not device}
-
     def _sweep(self, now: float) -> None:
         self._codes = {c: p for c, p in self._codes.items() if p.expires > now}
