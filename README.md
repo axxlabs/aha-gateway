@@ -39,9 +39,9 @@ your own, separate from the gateway, and list its origin in `SHA_GW_APP_ORIGINS`
 (SSH, 80, 443 only), an admin user with your SSH key, no root or password login, automatic security updates,
 then the same compose file. Until your DNS name resolves, the gateway is also served as `<ip>.sslip.io`.
 The server keeps itself current: `sha-gateway-update release` (a timer, every minute) tests and builds the
-newest signed `release-N` tag and restarts the gateway only once that worked; `sha-gateway-update main` does the
-same for a staging gateway from `main` (`SHA_STAGING_DOMAIN` in the `.env`), with keys and a network of its own
-and no secrets. The script and the deploy files it uses are the operator's copies (`/usr/local/bin`,
+newest signed `release-N` tag and restarts the gateway only once that worked; `sha-gateway-update main <commit>` builds one
+commit of `main` for a staging gateway (`SHA_STAGING_DOMAIN` in the `.env`), with keys and a network of its own
+and no secrets, only when the developer asks, never on a timer. The script and the deploy files it uses are the operator's copies (`/usr/local/bin`,
 `/opt/sha-gateway-live`), installed from this repo by hand: nothing a push changes runs outside a container.
 
 ### Problem reports

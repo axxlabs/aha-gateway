@@ -2,17 +2,26 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Axxlabs Limited
 # Build and run the gateway for one channel on the hosted server (SPEC §7.2, §10.2):
-#   sha-gateway-update release [--force]   the newest signed release-N tag (main until the first tag) → `gateway`
-#   sha-gateway-update main    [--force]   main → `gateway-staging` (compose profile `staging`)
-# Run by sha-gateway-update@<channel>.timer every minute; does nothing when its ref hasn't moved. A new commit is
-# tested and built from a clean copy first; only then does its service restart, so a broken commit never stops
-# the running gateway.
+#   sha-gateway-update release [--force]         the newest signed release-N tag (main until the first) → `gateway`
+#   sha-gateway-update main <commit> [--force]   that commit of main → `gateway-staging` (compose profile `staging`)
+# release runs from sha-gateway-update@release.timer every minute and does nothing when its tag hasn't moved; main
+# runs only when the developer asks (scripts/staging.sh in sha-root), never on a timer. A new commit is tested and
+# built from a clean copy first; only then does its service restart, so a broken commit never stops the running
+# gateway.
 # Nothing from the repo runs outside a container: this script is the operator's copy (/usr/local/bin), and so are
 # the deploy files it uses (compose.yaml, Caddyfile, .env, secrets in /opt/sha-gateway-live), replaced by hand when
 # they change. The checkout is only fetched and archived.
 set -euo pipefail
-channel="${1:?usage: update.sh release|main [--force]}"
-force="${2:-}"
+channel="${1:?usage: sha-gateway-update release [--force] | sha-gateway-update main <commit> [--force]}"
+shift
+commit_arg=""
+force=""
+for a in "$@"; do
+  case "$a" in
+    --force) force=--force ;;
+    *) commit_arg="$a" ;;
+  esac
+done
 # One run at a time on this server, whichever channel: two at once recreate the same containers (seen 2026-12-01:
 # a run by hand during the timer's failed with a name conflict). A run that finds the lock taken leaves it.
 exec 9>"/tmp/sha-gateway-update.lock"
@@ -32,6 +41,13 @@ cd "$SRC"
 git fetch -q --tags --prune --prune-tags origin main
 number=""
 ref="origin/main"
+if [[ $channel == main ]]; then
+  # Staging builds only the commit the developer names (scripts/staging.sh, SPEC §7.6), and only one already on main.
+  [[ $commit_arg =~ ^[0-9a-f]{7,40}$ ]] || { echo "update.sh: main needs the commit to build" >&2; exit 2; }
+  git cat-file -e "$commit_arg^{commit}" 2>/dev/null || { echo "update.sh: no commit $commit_arg here" >&2; exit 1; }
+  git merge-base --is-ancestor "$commit_arg" origin/main || { echo "update.sh: $commit_arg isn't on main" >&2; exit 1; }
+  ref="$commit_arg"
+fi
 if [[ $channel == release ]]; then
   # The newest release-N tag signed by a release key (SPEC §10.2), checked against the keys this server was given,
   # never against anything from the repo. main only while there's no release tag at all.
