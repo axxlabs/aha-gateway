@@ -63,7 +63,7 @@ issues). Without them, reports are off and the app says so.
 | `SHA_GW_APP_ORIGINS` | the official app and `localhost:5173` | Browser origins allowed to open `/v1/device` |
 | `SHA_GW_HOST` / `SHA_GW_PORT` | `127.0.0.1` / `8700` | Listen address |
 | `SHA_GW_UNIX_SOCKET` | unset | Also listen on this Unix socket (a computer on the same machine) |
-| `SHA_GW_BILLING` | `off` | `stripe` is a later milestone |
+| `SHA_GW_BILLING` | `off` | the only value for now: pricing for the hosted gateway isn't decided |
 | `SHA_GW_REPORTS_REPO` | unset | `owner/repo` of the private repository problem reports go to |
 | `SHA_GW_GITHUB_TOKEN_FILE` | unset | File holding the GitHub token for that repository |
 | `SHA_GW_SOURCE_URL` | upstream repo | Where this gateway's source is, shown to its users (AGPL §13). Point it at your own source if you run a modified gateway |

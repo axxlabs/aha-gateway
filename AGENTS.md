@@ -15,6 +15,7 @@ Rules:
 - Push relay: only HTTPS endpoints of the known push services, no redirects (`sha_gateway/push.py`).
 - `sha_gateway/protocol.py` and `sha_gateway/certs.py` are identical copies of the files in sha-local-llm.
   Change both repos together.
-- Stripe billing is planned for later; don't build it without being asked.
+- Pricing for the hosted gateway isn't decided: billing stays off, no price is named anywhere, and nothing about
+  it is built without being asked.
 - `uv run ruff check . && uv run ruff format --check . && uv run pytest` before every commit.
 

@@ -17,7 +17,7 @@ class Settings:
     public_url: str
     vapid_key_file: Path = Path("/run/secrets/sha-gateway-vapid.pem")
     vapid_subject: str = "https://axxlabs.ai/sha/"
-    billing: str = "off"  # off | stripe (SPEC §8)
+    billing: str = "off"  # the only value for now (SPEC §8)
     # Where this gateway's source is (AGPL §13; SPEC §10.1).
     source_url: str = "https://github.com/axxlabs/sha-gateway"
     # Browser origins allowed to open /v1/device (the app's own origin(s)); non-browser clients send none.
@@ -29,8 +29,8 @@ class Settings:
     @classmethod
     def from_env(cls) -> Settings:
         billing = os.environ.get("SHA_GW_BILLING", "off")
-        if billing not in ("off", "stripe"):
-            raise SystemExit("SHA_GW_BILLING must be 'off' or 'stripe'")
+        if billing != "off":
+            raise SystemExit("SHA_GW_BILLING has one value for now: off (SPEC §8)")
         origins = tuple(
             o.strip() for o in os.environ.get("SHA_GW_APP_ORIGINS", DEFAULT_ORIGINS).split(",") if o.strip()
         )

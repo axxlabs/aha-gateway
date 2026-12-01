@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Axxlabs Limited
-"""Subscription check for the hosted gateway (SPEC §8).
+"""Whether a computer may connect (SPEC §8): the place a check would go if the hosted gateway ever has one.
 
-The gateway keeps no customer records: subscriptions live in Stripe, keyed by the computer's instance public
-key. v1 ships with billing off; the Stripe lookup is milestone M3.
+Pricing isn't decided, so the only mode is "off": every computer may connect. Whatever comes keeps the gateway
+free of customer records.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ class Billing(Protocol):
 
 
 class BillingOff:
-    """Self-hosted or staging: every computer may connect."""
+    """Every computer may connect: self-hosted, staging, and the hosted gateway while pricing isn't decided."""
 
     async def active(self, instance: str) -> bool:
         return True
@@ -25,4 +25,4 @@ class BillingOff:
 def make_billing(mode: str) -> Billing:
     if mode == "off":
         return BillingOff()
-    raise SystemExit("SHA_GW_BILLING=stripe is not available yet (SPEC §12, M3)")
+    raise SystemExit("SHA_GW_BILLING has one value for now: off (SPEC §8)")
