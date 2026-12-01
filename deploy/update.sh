@@ -25,8 +25,20 @@ git merge -q --ff-only origin/main  # the deploy files follow main
 number=""
 ref="origin/main"
 if [[ $channel == release ]]; then
-  tag="$(git tag -l 'release-*' | sort -V | tail -n 1)"
-  if [[ -n $tag ]]; then ref="refs/tags/$tag"; number="${tag#release-}"; fi
+  # The newest release-N tag signed by a release key (SPEC §10.2), checked against the keys this server was given,
+  # never against anything from the repo. main only while there's no release tag at all.
+  SIGNERS="${SHA_RELEASE_SIGNERS:-/etc/sha/release-signers}"
+  tags="$(git tag -l 'release-*' | sort -V -r)"
+  if [[ -n $tags ]]; then
+    [[ -s $SIGNERS ]] || { echo "update.sh: no release keys at $SIGNERS; nothing built" >&2; exit 1; }
+    for tag in $tags; do
+      if git -c gpg.ssh.allowedSignersFile="$SIGNERS" verify-tag "$tag" >/dev/null 2>&1; then
+        ref="refs/tags/$tag"; number="${tag#release-}"; break
+      fi
+      echo "update.sh: refused $tag: not signed by a release key" >&2
+    done
+    [[ -n $number ]] || { echo "update.sh: no release tag verifies; nothing built" >&2; exit 1; }
+  fi
 fi
 commit="$(git rev-parse "$ref^{commit}")"
 built="$SRC/deploy/.built-$channel"

@@ -15,6 +15,12 @@ package_update: true
 package_upgrade: true
 packages: [docker.io, docker-compose-v2, git, unattended-upgrades, fail2ban]
 write_files:
+  - path: /etc/sha/release-signers
+    # The release keys, for checking release-N tags (SPEC §10.2): the operator's copy, never read from the repo.
+    permissions: "0644"
+    content: |
+      release@axxlabs.ai namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBo/vBKnhOvC/AjvjysHBYaMvyl/Zitkfdg6PLRWqoNh release@axxlabs.ai
+      release@axxlabs.ai namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILpjOnUQBBiTFiMKrDR1hVwpmDTUJBRwwtYFqQjBt7YO release@axxlabs.ai
   - path: /etc/ssh/sshd_config.d/10-sha.conf
     content: |
       PermitRootLogin no
