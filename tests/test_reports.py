@@ -7,8 +7,8 @@ import json
 
 import httpx
 
-from aha_gateway.protocol import Report
-from aha_gateway.reports import GitHubIssues, Reports, clean_title, fenced
+from sha_gateway.protocol import Report
+from sha_gateway.reports import GitHubIssues, Reports, clean_title, fenced
 
 
 class FakeIssues:
@@ -85,7 +85,7 @@ async def test_github_issue_and_sweep():
         return httpx.Response(404)
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
-        gh = GitHubIssues("axxlabs/aha-reports", "tok", http)
+        gh = GitHubIssues("axxlabs/sha-reports", "tok", http)
         assert await Reports(gh).send(Report(id="x", title="@a hi", body="```x")) == ""
         posted = calls[0][2]
         assert posted["title"] == "a hi" and posted["labels"] == ["report"]

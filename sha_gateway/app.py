@@ -24,7 +24,7 @@ from .push import Vapid
 from .reports import Reports
 from .tunnel import serve_tunnel
 
-log = logging.getLogger("aha.gateway")
+log = logging.getLogger("sha.gateway")
 
 
 def create_app(settings: Settings, billing: Billing | None = None) -> FastAPI:
@@ -35,10 +35,10 @@ def create_app(settings: Settings, billing: Billing | None = None) -> FastAPI:
     vapid = Vapid.load_or_create(settings.vapid_key_file, settings.vapid_subject)
     hub = Hub()
     billing = billing or make_billing(settings.billing)
-    http = httpx.AsyncClient(timeout=10, follow_redirects=False, headers={"User-Agent": "aha-gateway"})
+    http = httpx.AsyncClient(timeout=10, follow_redirects=False, headers={"User-Agent": "sha-gateway"})
     reports = Reports.from_settings(settings.reports_repo, settings.github_token_file, http)
     if reports.issues is None:
-        log.info("problem reports are off (no AHA_GW_REPORTS_REPO / AHA_GW_GITHUB_TOKEN_FILE)")
+        log.info("problem reports are off (no SHA_GW_REPORTS_REPO / SHA_GW_GITHUB_TOKEN_FILE)")
 
     @contextlib.asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -48,7 +48,7 @@ def create_app(settings: Settings, billing: Billing | None = None) -> FastAPI:
         await http.aclose()
 
     app = FastAPI(
-        title="aha gateway", version=__version__, docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan
+        title="sha gateway", version=__version__, docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan
     )
     app.state.hub = hub
     app.state.reports = reports
@@ -61,7 +61,7 @@ def create_app(settings: Settings, billing: Billing | None = None) -> FastAPI:
     async def device(ws: WebSocket) -> None:
         await serve_device(ws, hub, key, settings, vapid.public_b64url)
 
-    @app.get("/.well-known/aha-gateway.json")
+    @app.get("/.well-known/sha-gateway.json")
     def well_known() -> JSONResponse:
         ws_base = settings.public_url.rstrip("/").replace("http", "ws", 1)
         return JSONResponse(

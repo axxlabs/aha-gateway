@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Axxlabs Limited
 """Ed25519 keys, binding certificates and handshake signatures (SPEC §6.1–§6.4).
 
-This file is identical in aha-gateway and aha-local-llm.
+This file is identical in sha-gateway and sha-local-llm.
 """
 
 from __future__ import annotations
@@ -85,7 +85,7 @@ def cert_body(cert: Cert) -> bytes:
         "issued": cert.issued,
         "expires": cert.expires,
     }
-    return ("aha-cert-v2|" + json.dumps(fields, sort_keys=True, separators=(",", ":"))).encode()
+    return ("sha-cert-v2|" + json.dumps(fields, sort_keys=True, separators=(",", ":"))).encode()
 
 
 def issue_cert(gateway_key: Ed25519PrivateKey, device: str, instance: str, tag: str, now: int | None = None) -> Cert:

@@ -17,7 +17,7 @@ from typing import Protocol
 
 from .pairing import PairingCodes
 
-log = logging.getLogger("aha.gateway")
+log = logging.getLogger("sha.gateway")
 
 
 class Conn(Protocol):

@@ -12,8 +12,8 @@ Rules:
   its canaries when you add a code path.
 - It serves no web pages or scripts (only `/v1/*`, `/.well-known` and `/healthz`): the app is hosted elsewhere.
 - Certificates only route. Never add a path where the gateway's word makes a computer trust a device.
-- Push relay: only HTTPS endpoints of the known push services, no redirects (`aha_gateway/push.py`).
-- `aha_gateway/protocol.py` and `aha_gateway/certs.py` are identical copies of the files in aha-local-llm.
+- Push relay: only HTTPS endpoints of the known push services, no redirects (`sha_gateway/push.py`).
+- `sha_gateway/protocol.py` and `sha_gateway/certs.py` are identical copies of the files in sha-local-llm.
   Change both repos together.
 - Stripe billing is planned for later; don't build it without being asked.
 - `uv run ruff check . && uv run ruff format --check . && uv run pytest` before every commit.

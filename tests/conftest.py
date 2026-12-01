@@ -14,10 +14,10 @@ import pytest
 import uvicorn
 import websockets
 
-from aha_gateway.app import create_app
-from aha_gateway.certs import device_message, handshake_message, new_key, public_b64, sign, verify
-from aha_gateway.config import Settings
-from aha_gateway.protocol import TO_COMPUTER, TO_DEVICE, Auth, Cert, DevAuth, Hello, Ready, b64
+from sha_gateway.app import create_app
+from sha_gateway.certs import device_message, handshake_message, new_key, public_b64, sign, verify
+from sha_gateway.config import Settings
+from sha_gateway.protocol import TO_COMPUTER, TO_DEVICE, Auth, Cert, DevAuth, Hello, Ready, b64
 
 
 def free_port() -> int:

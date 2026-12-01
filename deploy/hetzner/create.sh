@@ -6,16 +6,16 @@
 # Then point DNS for $DOMAIN at the printed address; Caddy gets the certificate by itself once it resolves.
 set -euo pipefail
 key="${1:?hcloud ssh key name}"
-name="${2:-aha-gateway-1}"
+name="${2:-sha-gateway-1}"
 type="${3:-cax11}"
 location="${4:-nbg1}"
-DOMAIN="${DOMAIN:-gateway.aha.axxlabs.ai}"
-APP_ORIGINS="${APP_ORIGINS:-https://app.aha.axxlabs.ai}"
-REPORTS_REPO="${REPORTS_REPO:-axxlabs/aha-reports}"
+DOMAIN="${DOMAIN:-gateway.sha.axxlabs.ai}"
+APP_ORIGINS="${APP_ORIGINS:-https://app.sha.axxlabs.ai}"
+REPORTS_REPO="${REPORTS_REPO:-axxlabs/sha-reports}"
 here="$(cd "$(dirname "$0")" && pwd)"
 
-if ! hcloud firewall describe aha-gateway >/dev/null 2>&1; then
-  hcloud firewall create --name aha-gateway --rules-file /dev/stdin <<'JSON'
+if ! hcloud firewall describe sha-gateway >/dev/null 2>&1; then
+  hcloud firewall create --name sha-gateway --rules-file /dev/stdin <<'JSON'
 [
   {"direction": "in", "protocol": "tcp", "port": "22", "source_ips": ["0.0.0.0/0", "::/0"], "description": "ssh (keys only)"},
   {"direction": "in", "protocol": "tcp", "port": "80", "source_ips": ["0.0.0.0/0", "::/0"], "description": "http (ACME, redirect)"},
@@ -39,8 +39,8 @@ sed -e "s|@SSH_KEY@|$pub|" -e "s|@DOMAIN@|$DOMAIN|" -e "s|@SITES@|$sites|" \
     -e "s|@APP_ORIGINS@|$APP_ORIGINS|" -e "s|@REPORTS_REPO@|$REPORTS_REPO|" "$here/cloud-init.yaml" > "$userdata"
 
 hcloud server create --name "$name" --type "$type" --image ubuntu-24.04 --location "$location" \
-  --ssh-key "$key" --firewall aha-gateway --primary-ipv4 "$name-v4" --user-data-from-file "$userdata" \
-  --label service=aha-gateway
+  --ssh-key "$key" --firewall sha-gateway --primary-ipv4 "$name-v4" --user-data-from-file "$userdata" \
+  --label service=sha-gateway
 echo
 echo "Server $name: $ip"
 echo "Temporary name: https://${ip//./-}.sslip.io (healthz at /healthz once cloud-init finishes, ~5 min)"

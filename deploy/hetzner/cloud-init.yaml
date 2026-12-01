@@ -3,7 +3,7 @@
 # no secrets. Ubuntu 24.04: an admin user with the operator's SSH key, no root or password login, automatic
 # security updates, Docker, and the gateway from its public repository.
 users:
-  - name: aha
+  - name: sha
     groups: [sudo, docker]
     shell: /bin/bash
     sudo: "ALL=(ALL) NOPASSWD:ALL"
@@ -15,7 +15,7 @@ package_update: true
 package_upgrade: true
 packages: [docker.io, docker-compose-v2, git, unattended-upgrades, fail2ban]
 write_files:
-  - path: /etc/ssh/sshd_config.d/10-aha.conf
+  - path: /etc/ssh/sshd_config.d/10-sha.conf
     content: |
       PermitRootLogin no
       PasswordAuthentication no
@@ -30,14 +30,14 @@ write_files:
 runcmd:
   - systemctl restart ssh
   - systemctl enable --now docker fail2ban
-  - git clone --depth 1 https://github.com/axxlabs/aha-gateway /opt/aha-gateway
-  - chown -R aha:aha /opt/aha-gateway
-  - install -d -m 0750 -o 10001 -g aha /opt/aha-gateway/deploy/secrets
+  - git clone --depth 1 https://github.com/axxlabs/sha-gateway /opt/sha-gateway
+  - chown -R sha:sha /opt/sha-gateway
+  - install -d -m 0750 -o 10001 -g sha /opt/sha-gateway/deploy/secrets
   - |
-    cat > /opt/aha-gateway/deploy/.env <<ENV
-    AHA_DOMAIN=@DOMAIN@
-    AHA_SITES=@SITES@
-    AHA_APP_ORIGIN=@APP_ORIGINS@
-    AHA_REPORTS_REPO=@REPORTS_REPO@
+    cat > /opt/sha-gateway/deploy/.env <<ENV
+    SHA_DOMAIN=@DOMAIN@
+    SHA_SITES=@SITES@
+    SHA_APP_ORIGIN=@APP_ORIGINS@
+    SHA_REPORTS_REPO=@REPORTS_REPO@
     ENV
-  - cd /opt/aha-gateway/deploy && AHA_BUILD=$(git rev-parse --short HEAD) docker compose up -d --build
+  - cd /opt/sha-gateway/deploy && SHA_BUILD=$(git rev-parse --short HEAD) docker compose up -d --build

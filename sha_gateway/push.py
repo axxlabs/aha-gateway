@@ -3,7 +3,7 @@
 """Push relay (SPEC §6.6, §7.1): POST an already-encrypted Web Push payload, signed with our VAPID key.
 
 The computer encrypts the payload to the device (RFC 8291) and authenticates its content with the push key
-(AHA-PQ), so the gateway can't read or forge what the notification says. The gateway only adds VAPID
+(SHA-PQ), so the gateway can't read or forge what the notification says. The gateway only adds VAPID
 (RFC 8292) and talks to the push service, which keeps the computer's address private. Only the known push
 services are reachable, over HTTPS, without redirects (no request forgery towards anything else).
 """
@@ -25,7 +25,7 @@ from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 
 from .protocol import Push, unb64
 
-log = logging.getLogger("aha.gateway")
+log = logging.getLogger("sha.gateway")
 
 PUSH_HOSTS = ("fcm.googleapis.com", "updates.push.services.mozilla.com", "web.push.apple.com")
 PUSH_SUFFIXES = (".push.apple.com", ".notify.windows.com", ".push.services.mozilla.com")

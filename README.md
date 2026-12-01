@@ -1,12 +1,12 @@
-# aha-gateway
+# sha-gateway
 
-The relay between sha apps and the aha computers they belong to (**sha, a self-hosted assistant**). Messages are
+The relay between sha apps and the sha computers they belong to (**sha, a self-hosted assistant**). Messages are
 end-to-end encrypted between each device and its computer; the gateway only routes ciphertext, relays
 encrypted push notifications, and keeps nothing: no database, no message logs, no identifiers in its logs. It
 serves no web pages or scripts, so taking it over gives no way to change the app.
 
-The computer side is [aha-local-llm](https://github.com/axxlabs/aha-local-llm); the app is
-[aha-app](https://github.com/axxlabs/aha-app). Website: https://axxlabs.ai/aha/
+The computer side is [sha-local-llm](https://github.com/axxlabs/sha-local-llm); the app is
+[sha-app](https://github.com/axxlabs/sha-app). Website: https://axxlabs.ai/sha/
 
 ## What it does
 
@@ -18,7 +18,7 @@ The computer side is [aha-local-llm](https://github.com/axxlabs/aha-local-llm); 
 - Relays Web Push payloads (already encrypted and authenticated by the computer) to the known push services,
   signed with its VAPID key.
 - Passes on problem reports the person chose to send to a private issue tracker, and keeps nothing (below).
-- `/.well-known/aha-gateway.json` (public keys, version, source) and `/healthz`.
+- `/.well-known/sha-gateway.json` (public keys, version, source) and `/healthz`.
 
 ## Run it locally (development)
 
@@ -28,12 +28,12 @@ scripts/dev.sh        # 127.0.0.1:8700 and a Unix socket for a computer on this 
 ```
 
 The signing key and VAPID key are created on first start (mode 0600). Computers pin the signing key, so keep
-it: a new key means pairing every device and re-running `aha init` on every computer.
+it: a new key means pairing every device and re-running `sha init` on every computer.
 
 ## Self-host
 
-See `deploy/compose.yaml` (gateway + Caddy for TLS). Serve the app (aha-app's `dist/`) from a static host of
-your own, separate from the gateway, and list its origin in `AHA_GW_APP_ORIGINS`.
+See `deploy/compose.yaml` (gateway + Caddy for TLS). Serve the app (sha-app's `dist/`) from a static host of
+your own, separate from the gateway, and list its origin in `SHA_GW_APP_ORIGINS`.
 
 `deploy/hetzner/create.sh` sets up a server on Hetzner Cloud the way the hosted gateway runs: a cloud firewall
 (SSH, 80, 443 only), an admin user with your SSH key, no root or password login, automatic security updates,
@@ -43,25 +43,25 @@ then the same compose file. Until your DNS name resolves, the gateway is also se
 
 Computers can pass on a problem report the person previewed and chose to send. The gateway opens it as an issue
 (label `report`) in a private GitHub repository, keeps nothing itself, and once an hour deletes closed report
-issues and open ones older than 90 days. Set `AHA_GW_REPORTS_REPO` and put a token in the file named by
-`AHA_GW_GITHUB_TOKEN_FILE` (issues read/write on that repository; its account must be an admin of it to delete
+issues and open ones older than 90 days. Set `SHA_GW_REPORTS_REPO` and put a token in the file named by
+`SHA_GW_GITHUB_TOKEN_FILE` (issues read/write on that repository; its account must be an admin of it to delete
 issues). Without them, reports are off and the app says so.
 
 ## Environment
 
 | Variable | Default | |
 |---|---|---|
-| `AHA_GW_SIGNING_KEY_FILE` | `/run/secrets/aha-gateway-key` | Ed25519 key, created if missing (mode 0600) |
-| `AHA_GW_VAPID_KEY_FILE` | `/run/secrets/aha-gateway-vapid.pem` | P-256 key for Web Push (VAPID), created if missing |
-| `AHA_GW_VAPID_SUBJECT` | `https://axxlabs.ai/aha/` | Contact URL sent to push services |
-| `AHA_GW_PUBLIC_URL` | `http://127.0.0.1:8700` | Advertised in `/.well-known/aha-gateway.json` |
-| `AHA_GW_APP_ORIGINS` | the official app and `localhost:5173` | Browser origins allowed to open `/v1/device` |
-| `AHA_GW_HOST` / `AHA_GW_PORT` | `127.0.0.1` / `8700` | Listen address |
-| `AHA_GW_UNIX_SOCKET` | unset | Also listen on this Unix socket (a computer on the same machine) |
-| `AHA_GW_BILLING` | `off` | `stripe` is a later milestone |
-| `AHA_GW_REPORTS_REPO` | unset | `owner/repo` of the private repository problem reports go to |
-| `AHA_GW_GITHUB_TOKEN_FILE` | unset | File holding the GitHub token for that repository |
-| `AHA_GW_SOURCE_URL` | upstream repo | Where this gateway's source is, shown to its users (AGPL §13). Point it at your own source if you run a modified gateway |
+| `SHA_GW_SIGNING_KEY_FILE` | `/run/secrets/sha-gateway-key` | Ed25519 key, created if missing (mode 0600) |
+| `SHA_GW_VAPID_KEY_FILE` | `/run/secrets/sha-gateway-vapid.pem` | P-256 key for Web Push (VAPID), created if missing |
+| `SHA_GW_VAPID_SUBJECT` | `https://axxlabs.ai/sha/` | Contact URL sent to push services |
+| `SHA_GW_PUBLIC_URL` | `http://127.0.0.1:8700` | Advertised in `/.well-known/sha-gateway.json` |
+| `SHA_GW_APP_ORIGINS` | the official app and `localhost:5173` | Browser origins allowed to open `/v1/device` |
+| `SHA_GW_HOST` / `SHA_GW_PORT` | `127.0.0.1` / `8700` | Listen address |
+| `SHA_GW_UNIX_SOCKET` | unset | Also listen on this Unix socket (a computer on the same machine) |
+| `SHA_GW_BILLING` | `off` | `stripe` is a later milestone |
+| `SHA_GW_REPORTS_REPO` | unset | `owner/repo` of the private repository problem reports go to |
+| `SHA_GW_GITHUB_TOKEN_FILE` | unset | File holding the GitHub token for that repository |
+| `SHA_GW_SOURCE_URL` | upstream repo | Where this gateway's source is, shown to its users (AGPL §13). Point it at your own source if you run a modified gateway |
 
 ## Tests
 
@@ -77,4 +77,4 @@ See `SECURITY.md` for how to report a vulnerability.
 
 Copyright (C) 2026 Axxlabs Limited. Licensed under the GNU Affero General Public License, version 3 or (at your
 option) any later version: see `LICENSE`. If you run a modified version for other people, including over a
-network, you must offer them its source (AGPL §13; set `AHA_GW_SOURCE_URL`).
+network, you must offer them its source (AGPL §13; set `SHA_GW_SOURCE_URL`).

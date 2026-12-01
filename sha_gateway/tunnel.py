@@ -44,7 +44,7 @@ from .protocol import (
 )
 from .reports import Reports
 
-log = logging.getLogger("aha.gateway")
+log = logging.getLogger("sha.gateway")
 
 AUTH_TIMEOUT = 10
 

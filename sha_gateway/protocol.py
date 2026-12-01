@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Axxlabs Limited
-"""Frames between the gateway, aha computers and devices (SPEC §6.2, §6.3, §6.5).
+"""Frames between the gateway, sha computers and devices (SPEC §6.2, §6.3, §6.5).
 
-This file is identical in aha-gateway and aha-local-llm; a test in each repo compares them.
+This file is identical in sha-gateway and sha-local-llm; a test in each repo compares them.
 Everything the gateway handles is here: it never sees message content, only these envelopes and opaque boxes,
 apart from a problem report the person reviewed and chose to send (`Report`, SPEC §7.7).
 """
@@ -16,9 +16,9 @@ from typing import Annotated, Any, Literal, get_args
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 PROTOCOL_VERSION = 2
-HANDSHAKE_CONTEXT = "aha-tunnel-v1"
-DEVICE_CONTEXT = "aha-device-v1"
-GATEWAY_PROOF_CONTEXT = "aha-gateway-v1"  # the gateway signs a device's nonce (SPEC §6.3)
+HANDSHAKE_CONTEXT = "sha-tunnel-v1"
+DEVICE_CONTEXT = "sha-device-v1"
+GATEWAY_PROOF_CONTEXT = "sha-gateway-v1"  # the gateway signs a device's nonce (SPEC §6.3)
 # What each side supports (SPEC §6.5). Optional frames are only sent to a side that lists them.
 GATEWAY_FEATURES = ("report", "cert_code", "ready_sig")
 COMPUTER_FEATURES: tuple[str, ...] = ()

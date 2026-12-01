@@ -20,7 +20,7 @@ import httpx
 
 from .protocol import Report
 
-log = logging.getLogger("aha.gateway")
+log = logging.getLogger("sha.gateway")
 
 API = "https://api.github.com"
 LABEL = "report"
@@ -54,7 +54,7 @@ class GitHubIssues:
             "Authorization": f"Bearer {token}",
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "aha-gateway",
+            "User-Agent": "sha-gateway",
         }
 
     async def open(self, title: str, body: str) -> bool:

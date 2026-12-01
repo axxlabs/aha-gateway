@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Axxlabs Limited
-"""aha gateway."""
+"""sha gateway."""
 
 import os
 import subprocess
@@ -12,8 +12,8 @@ RELEASE = "hot-staging"
 
 
 def _build() -> str:
-    """The commit: from the image build (AHA_BUILD), or the source checkout when run from one."""
-    if build := os.environ.get("AHA_BUILD", "").strip():
+    """The commit: from the image build (SHA_BUILD), or the source checkout when run from one."""
+    if build := os.environ.get("SHA_BUILD", "").strip():
         return build[:12]
     try:
         out = subprocess.run(

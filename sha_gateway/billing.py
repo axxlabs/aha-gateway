@@ -25,4 +25,4 @@ class BillingOff:
 def make_billing(mode: str) -> Billing:
     if mode == "off":
         return BillingOff()
-    raise SystemExit("AHA_GW_BILLING=stripe is not available yet (SPEC §12, M3)")
+    raise SystemExit("SHA_GW_BILLING=stripe is not available yet (SPEC §12, M3)")

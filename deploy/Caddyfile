@@ -1,5 +1,5 @@
 # TLS in front of the gateway. No access log: URLs and client addresses would identify people (SPEC §6.5).
-# AHA_SITES is one or more names, comma-separated (e.g. the final name plus a temporary <ip>.sslip.io one).
-{$AHA_SITES} {
+# SHA_SITES is one or more names, comma-separated (e.g. the final name plus a temporary <ip>.sslip.io one).
+{$SHA_SITES} {
 	reverse_proxy gateway:8700
 }

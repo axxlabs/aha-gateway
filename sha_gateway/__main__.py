@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Axxlabs Limited
-"""Run the gateway: `python -m aha_gateway`.
+"""Run the gateway: `python -m sha_gateway`.
 
-Listens on AHA_GW_HOST:AHA_GW_PORT, and also on the Unix socket AHA_GW_UNIX_SOCKET when set. The socket lets
+Listens on SHA_GW_HOST:SHA_GW_PORT, and also on the Unix socket SHA_GW_UNIX_SOCKET when set. The socket lets
 a computer on the same machine (development) connect without the gateway listening on the network.
 """
 
@@ -25,12 +25,12 @@ def main() -> None:
     configs = [
         uvicorn.Config(
             app,
-            host=os.environ.get("AHA_GW_HOST", "127.0.0.1"),
-            port=int(os.environ.get("AHA_GW_PORT", "8700")),
+            host=os.environ.get("SHA_GW_HOST", "127.0.0.1"),
+            port=int(os.environ.get("SHA_GW_PORT", "8700")),
             **common,
         )
     ]
-    if socket_path := os.environ.get("AHA_GW_UNIX_SOCKET"):
+    if socket_path := os.environ.get("SHA_GW_UNIX_SOCKET"):
         configs.append(uvicorn.Config(app, uds=socket_path, **common))
 
     async def serve() -> None:

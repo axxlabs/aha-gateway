@@ -10,8 +10,8 @@ import httpx
 import pytest
 import websockets
 
-from aha_gateway.certs import device_message, gateway_proof_message, new_key, public_b64, sign, verify
-from aha_gateway.protocol import (
+from sha_gateway.certs import device_message, gateway_proof_message, new_key, public_b64, sign, verify
+from sha_gateway.protocol import (
     E2E,
     CertIssued,
     CertRequest,
@@ -110,8 +110,8 @@ async def test_bad_device_signature_and_foreign_certificates_are_refused(gateway
     _, cert = await paired_device(gateway, computer)
     thief = Device(gateway)  # has the certificate but not the key
     await thief.open()
-    from aha_gateway.certs import device_message, sign
-    from aha_gateway.protocol import DevAuth
+    from sha_gateway.certs import device_message, sign
+    from sha_gateway.protocol import DevAuth
 
     await thief.send(DevAuth(cert=cert, sig=sign(thief.key, device_message(thief.hello.nonce, cert.device))))
     assert await thief.closed_with() == 4401
@@ -132,8 +132,8 @@ async def test_revocation_closes_the_device_and_keeps_it_out(gateway, computer):
     again = Device(gateway)
     again.key, again.dev = dev.key, dev.dev
     await again.open()
-    from aha_gateway.certs import device_message, sign
-    from aha_gateway.protocol import DevAuth
+    from sha_gateway.certs import device_message, sign
+    from sha_gateway.protocol import DevAuth
 
     await again.send(DevAuth(cert=cert, sig=sign(again.key, device_message(again.hello.nonce, again.dev))))
     assert await again.closed_with() == 4403
@@ -182,7 +182,7 @@ async def test_pushes_only_to_known_services(gateway, computer):
 
 async def test_the_gateway_serves_no_pages(gateway):
     async with httpx.AsyncClient(base_url=gateway.url) as http:
-        info = (await http.get("/.well-known/aha-gateway.json")).json()
+        info = (await http.get("/.well-known/sha-gateway.json")).json()
         assert info["protocol"] == 2 and info["vapid"] and info["source"].startswith("https://")
         for path in ("/", "/test", "/index.html", "/app"):
             assert (await http.get(path)).status_code == 404
@@ -204,7 +204,7 @@ async def test_nothing_is_written_and_nothing_identifying_is_logged(gateway, com
     after = {p: p.stat().st_mtime for p in tmp_path.rglob("*")}
     assert after == before
     logged = "\n".join(
-        r.getMessage() for r in caplog.records if r.name.startswith(("aha.gateway", "uvicorn", "fastapi", "starlette"))
+        r.getMessage() for r in caplog.records if r.name.startswith(("sha.gateway", "uvicorn", "fastapi", "starlette"))
     )
     assert "connected" in logged
     for secret in ("CANARY", phone.dev, TAG, cert.sig, computer.instance):

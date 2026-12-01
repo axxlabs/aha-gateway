@@ -13,13 +13,13 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 from pydantic import ValidationError
 
-from aha_gateway.certs import cert_valid, issue_cert, needs_renewal, new_key, public_b64
-from aha_gateway.config import Settings
-from aha_gateway.device import origin_allowed
-from aha_gateway.hub import RateLimiter
-from aha_gateway.pairing import PairingCodes
-from aha_gateway.protocol import FROM_COMPUTER, FROM_DEVICE, b64
-from aha_gateway.push import Vapid, endpoint_allowed
+from sha_gateway.certs import cert_valid, issue_cert, needs_renewal, new_key, public_b64
+from sha_gateway.config import Settings
+from sha_gateway.device import origin_allowed
+from sha_gateway.hub import RateLimiter
+from sha_gateway.pairing import PairingCodes
+from sha_gateway.protocol import FROM_COMPUTER, FROM_DEVICE, b64
+from sha_gateway.push import Vapid, endpoint_allowed
 
 ROOT = Path(__file__).resolve().parents[1]
 TAG = b64(b"\x01" * 16)
@@ -110,12 +110,12 @@ def test_frames_are_strict():
     assert FROM_DEVICE.validate_json('{"t":"pair_hello","code":"7K3-QF9"}').code == "7K3-QF9"
 
 
-def test_protocol_and_certs_are_shared_with_aha_local_llm():
-    other = ROOT.parent / "aha-local-llm" / "aha_local"
+def test_protocol_and_certs_are_shared_with_sha_local_llm():
+    other = ROOT.parent / "sha-local-llm" / "sha_local"
     if not other.exists():
-        pytest.skip("aha-local-llm not checked out next to aha-gateway")
+        pytest.skip("sha-local-llm not checked out next to sha-gateway")
     for name in ("protocol.py", "certs.py"):
-        assert (ROOT / "aha_gateway" / name).read_text() == (other / name).read_text(), name
+        assert (ROOT / "sha_gateway" / name).read_text() == (other / name).read_text(), name
 
 
 def test_random_frames_never_crash_the_parsers():
@@ -145,8 +145,8 @@ def test_outgoing_request_urls_are_not_logged(tmp_path):
     """Push endpoint URLs identify devices; httpx would log them at INFO (SPEC §6.7)."""
     import logging
 
-    from aha_gateway.app import create_app
-    from aha_gateway.config import Settings
+    from sha_gateway.app import create_app
+    from sha_gateway.config import Settings
 
     create_app(Settings(signing_key_file=tmp_path / "k", vapid_key_file=tmp_path / "v.pem", public_url="http://x"))
     assert logging.getLogger("httpx").getEffectiveLevel() >= logging.WARNING
