@@ -10,6 +10,10 @@
 set -euo pipefail
 channel="${1:?usage: update.sh release|main [--force]}"
 force="${2:-}"
+# One run at a time on this server, whichever channel: two at once recreate the same containers (seen 2026-12-01:
+# a run by hand during the timer's failed with a name conflict). A run that finds the lock taken leaves it.
+exec 9>"/tmp/sha-gateway-update.lock"
+flock -n 9 || exit 0
 case "$channel" in
   release) service=gateway ;;
   main) service=gateway-staging ;;
