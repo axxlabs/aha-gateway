@@ -29,7 +29,7 @@ if [[ $channel == release ]]; then
   if [[ -n $tag ]]; then ref="refs/tags/$tag"; number="${tag#release-}"; fi
 fi
 commit="$(git rev-parse "$ref^{commit}")"
-built="deploy/.built-$channel"
+built="$SRC/deploy/.built-$channel"
 if [[ "$(cat "$built" 2>/dev/null)" == "$commit" && $force != --force ]]; then exit 0; fi
 
 work="$(mktemp -d)"
