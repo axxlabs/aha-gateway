@@ -43,7 +43,7 @@ write_files:
       Type=oneshot
       User=sha
       Group=sha
-      ExecStart=/opt/sha-gateway/deploy/update.sh %i
+      ExecStart=/usr/local/bin/sha-gateway-update %i
   - path: /etc/systemd/system/sha-gateway-update@.timer
     content: |
       [Unit]
@@ -56,18 +56,24 @@ write_files:
 runcmd:
   - systemctl restart ssh
   - systemctl enable --now docker fail2ban
-  - git clone --depth 1 https://github.com/axxlabs/sha-gateway /opt/sha-gateway
+  - git clone https://github.com/axxlabs/sha-gateway /opt/sha-gateway
   - chown -R sha:sha /opt/sha-gateway
-  - install -d -m 0750 -o 10001 -g sha /opt/sha-gateway/deploy/secrets
+  # The operator's copies (SPEC 7.2): nothing from the repo runs outside a container, and the timer can't change
+  # them. Replace them by hand when they change in the repo.
+  - install -m 0755 /opt/sha-gateway/deploy/update.sh /usr/local/bin/sha-gateway-update
+  - install -d -m 0755 /opt/sha-gateway-live
+  - install -m 0644 /opt/sha-gateway/deploy/compose.yaml /opt/sha-gateway/deploy/Caddyfile /opt/sha-gateway-live/
+  - install -d -m 0750 -o 10001 -g sha /opt/sha-gateway-live/secrets
+  - install -d -m 0755 -o sha -g sha /var/lib/sha-gateway-update
   - |
-    cat > /opt/sha-gateway/deploy/.env <<ENV
+    cat > /opt/sha-gateway-live/.env <<ENV
     SHA_DOMAIN=@DOMAIN@
     SHA_SITES=@SITES@
     SHA_APP_ORIGIN=@APP_ORIGINS@
     SHA_REPORTS_REPO=@REPORTS_REPO@
     ENV
-  - sudo -u sha /opt/sha-gateway/deploy/update.sh release --force
+  - sudo -u sha /usr/local/bin/sha-gateway-update release --force
   - systemctl daemon-reload
   - systemctl enable --now sha-gateway-update@release.timer
-  # Staging (SPEC 10.2): add SHA_STAGING_DOMAIN and SHA_STAGING_APP_ORIGIN to deploy/.env, then
+  # Staging (SPEC 10.2): add SHA_STAGING_DOMAIN and SHA_STAGING_APP_ORIGIN to /opt/sha-gateway-live/.env, then
   # systemctl enable --now sha-gateway-update@main.timer
