@@ -6,9 +6,10 @@ import os
 import subprocess
 from pathlib import Path
 
-# SPEC §10.2: everything is "hot-staging" for now, named by the commit it was built from. Once releases start,
-# RELEASE becomes an incremental release number.
-RELEASE = "hot-staging"
+# SPEC §10.2: a build from a release-N tag is "release N" (SHA_RELEASE, set by deploy/update.sh); anything built
+# from main is "hot-staging"; both are followed by the commit.
+_number = os.environ.get("SHA_RELEASE", "").strip()
+RELEASE = f"release {_number}" if _number.isdigit() else "hot-staging"
 
 
 def _build() -> str:

@@ -10,6 +10,7 @@
 services:
   gateway:
     build: { context: .., dockerfile: deploy/Containerfile, args: { SHA_BUILD: "${SHA_BUILD:-unknown}" } }
+    image: localhost/sha-gateway:release
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]
@@ -22,12 +23,34 @@ services:
       SHA_GW_REPORTS_REPO: ${SHA_REPORTS_REPO:-}
       SHA_GW_GITHUB_TOKEN_FILE: /secrets/github-token
     volumes: [keys:/keys, ./secrets:/secrets:ro]
+  # The hosted staging gateway (SPEC §10.2): main, built by `deploy/update.sh main`, with keys of its own so its
+  # certificates never work on the release gateway, and limits so it can't starve it. `--profile staging`.
+  gateway-staging:
+    image: localhost/sha-gateway:main
+    profiles: [staging]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    cpus: 0.5
+    environment:
+      SHA_GW_PUBLIC_URL: https://${SHA_STAGING_DOMAIN:-staging.localhost}
+      SHA_GW_SIGNING_KEY_FILE: /keys/gateway.key
+      SHA_GW_VAPID_KEY_FILE: /keys/vapid.pem
+      SHA_GW_APP_ORIGINS: ${SHA_STAGING_APP_ORIGIN:-}
+      SHA_GW_REPORTS_REPO: ${SHA_REPORTS_REPO:-}
+      SHA_GW_GITHUB_TOKEN_FILE: /secrets/github-token
+    volumes: [keys-staging:/keys, ./secrets:/secrets:ro]
   caddy:
     image: docker.io/library/caddy@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b  # caddy:2, pinned (SPEC §9.2)
     restart: unless-stopped
     ports: ["80:80", "443:443", "443:443/udp"]
-    environment: { SHA_SITES: "${SHA_SITES:-${SHA_DOMAIN}}" }
+    environment:
+      SHA_SITES: "${SHA_SITES:-${SHA_DOMAIN}}"
+      SHA_STAGING_SITES: "${SHA_STAGING_DOMAIN:-http://staging.localhost}"
     volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro, caddy:/data]
 volumes:
   keys: {}
+  keys-staging: {}
   caddy: {}

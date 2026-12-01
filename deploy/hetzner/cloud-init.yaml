@@ -27,6 +27,26 @@ write_files:
   - path: /etc/docker/daemon.json
     content: |
       { "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "3" }, "live-restore": true }
+  - path: /etc/systemd/system/sha-gateway-update@.service
+    content: |
+      [Unit]
+      Description=Build and run the sha gateway's %i channel (SPEC 7.2, 10.2)
+      After=docker.service network-online.target
+      Requires=docker.service
+      [Service]
+      Type=oneshot
+      User=sha
+      Group=sha
+      ExecStart=/opt/sha-gateway/deploy/update.sh %i
+  - path: /etc/systemd/system/sha-gateway-update@.timer
+    content: |
+      [Unit]
+      Description=Check the sha gateway's %i channel every minute
+      [Timer]
+      OnBootSec=1min
+      OnUnitActiveSec=1min
+      [Install]
+      WantedBy=timers.target
 runcmd:
   - systemctl restart ssh
   - systemctl enable --now docker fail2ban
@@ -40,4 +60,8 @@ runcmd:
     SHA_APP_ORIGIN=@APP_ORIGINS@
     SHA_REPORTS_REPO=@REPORTS_REPO@
     ENV
-  - cd /opt/sha-gateway/deploy && SHA_BUILD=$(git rev-parse --short HEAD) docker compose up -d --build
+  - sudo -u sha /opt/sha-gateway/deploy/update.sh release --force
+  - systemctl daemon-reload
+  - systemctl enable --now sha-gateway-update@release.timer
+  # Staging (SPEC 10.2): add SHA_STAGING_DOMAIN and SHA_STAGING_APP_ORIGIN to deploy/.env, then
+  # systemctl enable --now sha-gateway-update@main.timer

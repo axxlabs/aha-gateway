@@ -161,7 +161,9 @@ def test_every_image_is_pinned_by_digest():
     deploy = Path(__file__).resolve().parents[1] / "deploy"
     refs = re.findall(r"^(?:FROM |COPY --from=)(\S+)", (deploy / "Containerfile").read_text(), re.M)
     refs += re.findall(r"^\s+image: (\S+)", (deploy / "compose.yaml").read_text(), re.M)
-    refs = [r for r in refs if r != "build"]
-    assert len(refs) >= 4
+    refs += re.findall(r'^\w+_IMAGE="(\S+)"', (deploy / "update.sh").read_text(), re.M)
+    # localhost/sha-gateway:<channel> is built on the server from this repo by update.sh, never pulled.
+    refs = [r for r in refs if r != "build" and not r.startswith("localhost/sha-gateway:")]
+    assert len(refs) >= 6
     for r in refs:
         assert re.search(r"@sha256:[0-9a-f]{64}$", r), r

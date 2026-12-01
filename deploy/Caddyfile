@@ -3,3 +3,8 @@
 {$SHA_SITES} {
 	reverse_proxy gateway:8700
 }
+
+# The staging gateway (SPEC §10.2), when SHA_STAGING_DOMAIN names it; otherwise a placeholder no one reaches.
+{$SHA_STAGING_SITES:http://staging.localhost} {
+	reverse_proxy gateway-staging:8700
+}
