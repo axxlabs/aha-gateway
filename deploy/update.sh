@@ -25,7 +25,9 @@ done
 # One run at a time on this server, whichever channel: two at once recreate the same containers (seen 2026-12-01:
 # a run by hand during the timer's failed with a name conflict). A run that finds the lock taken leaves it.
 exec 9>"/tmp/sha-gateway-update.lock"
-flock -n 9 || exit 0
+# The timer's runs (release) leave a busy lock; one asked for by hand (main, scripts/staging.sh) waits its turn
+# (seen 2026-12-03: a staging deploy during a timer run did nothing and said nothing).
+if [[ $channel == main ]]; then flock 9; else flock -n 9 || exit 0; fi
 case "$channel" in
   release) service=gateway ;;
   main) service=gateway-staging ;;
