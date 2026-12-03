@@ -15,13 +15,25 @@ import uvicorn
 from .app import create_app
 from .config import Settings
 
+# Proxies the gateway believes about the client's address: loopback and private networks only (a container network)
+PRIVATE_NETWORKS = "127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7"
+
 
 def main() -> None:
     # Logs carry counts and error kinds only (SPEC §6.5); access logs are off because URLs and clients
     # would identify people.
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     app = create_app(Settings.from_env())
-    common = {"access_log": False, "log_level": "warning", "ws_max_size": 3_000_000, "lifespan": "on"}
+    common = {
+        "access_log": False,
+        "log_level": "warning",
+        "ws_max_size": 3_000_000,
+        "lifespan": "on",
+        # The client's own address, for the per-address limits: the proxy in front (Caddy, on a private network)
+        # says it in X-Forwarded-For; anyone else's header is ignored (security assessment 2026-12-03, SHA-08)
+        "proxy_headers": True,
+        "forwarded_allow_ips": os.environ.get("SHA_GW_FORWARDED_ALLOW_IPS", PRIVATE_NETWORKS),
+    }
     configs = [
         uvicorn.Config(
             app,

@@ -74,6 +74,10 @@ async def serve_tunnel(
     http: httpx.AsyncClient,
     reports: Reports | None = None,
 ) -> None:
+    client_ip = ws.client.host if ws.client else ""
+    if not hub.tunnels_per_ip.allow(("tunnel", client_ip)):
+        await ws.close(code=4429)
+        return
     await ws.accept()
     conn = WsConn(ws)
     gateway_public = public_b64(key)
@@ -100,9 +104,11 @@ async def serve_tunnel(
     await hub.attach_computer(conn, instance, set(routes))  # after Ready: it may send device statuses
     log.info("computer connected (%d devices, %d rejected)", len(routes), len(rejected))
     try:
-        await _frames(conn, hub, key, instance, vapid, http, reports or Reports(None))
+        await _frames(conn, hub, key, instance, vapid, http, reports or Reports(None), client_ip, bool(routes))
     finally:
         await hub.detach_computer(conn, instance)
+        if hub.computers.get(instance) is None:  # no newer tunnel took over: its pairing code goes with it
+            hub.pairing.drop_instance(instance)
         log.info("computer disconnected")
 
 
@@ -114,6 +120,8 @@ async def _frames(
     vapid: push_relay.Vapid,
     http: httpx.AsyncClient,
     reports: Reports,
+    client_ip: str = "",
+    paired: bool = False,  # it presented at least one valid certificate: a computer people use, not a fresh key
 ) -> None:
     pending: set[asyncio.Task] = set()
     while True:
@@ -147,6 +155,9 @@ async def _frames(
                     except Exception:
                         await conn.send_frame(DeviceStatus(dev=frame.dev, online=False))
             case PairStart():
+                if not hub.codes_per_ip.allow(("code", client_ip)):
+                    await conn.send_frame(Notice(code="pairing_busy", detail="try again later"))
+                    continue
                 try:
                     code = hub.pairing.create(instance)
                 except RuntimeError:
@@ -184,7 +195,12 @@ async def _frames(
             case Report():
                 if reports.issues is None:
                     await conn.send_frame(ReportResult(id=frame.id, ok=False, code="reports_off"))
-                elif not hub.reports.allow(instance) or not hub.reports_global.allow("all"):
+                elif (
+                    not paired
+                    or not hub.reports.allow(instance)
+                    or not hub.reports_per_ip.allow(("report", client_ip))
+                    or not hub.reports_global.allow("all")
+                ):
                     await conn.send_frame(ReportResult(id=frame.id, ok=False, code="rate_limited"))
                 else:
                     task = asyncio.create_task(_report(conn, reports, frame))

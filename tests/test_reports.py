@@ -10,6 +10,8 @@ import httpx
 from sha_gateway.protocol import Report
 from sha_gateway.reports import GitHubIssues, Reports, clean_title, fenced
 
+from .test_tunnel import paired_device
+
 
 class FakeIssues:
     def __init__(self) -> None:
@@ -47,6 +49,9 @@ async def test_reports_are_passed_on_then_rate_limited(gateway, computer):
     fake = FakeIssues()
     gateway.app.state.reports.issues = fake
     await computer.connect()
+    await paired_device(gateway, computer)
+    await computer.close()
+    await computer.connect()  # with its certificate: a computer people use
     for i in range(5):
         await computer.send(Report(id=f"r{i}", title="Problem: page", body=f"body {i}"))
         res = await computer.recv()
@@ -55,6 +60,16 @@ async def test_reports_are_passed_on_then_rate_limited(gateway, computer):
     res = await computer.recv()
     assert (res.ok, res.code) == (False, "rate_limited")
     assert [b for _, b in fake.opened] == [f"body {i}" for i in range(5)]
+
+
+async def test_a_computer_with_no_valid_certificate_sends_no_reports(gateway, computer):
+    """SHA-08: a fresh key is anyone; reports come only from a computer that presented a valid certificate."""
+    fake = FakeIssues()
+    gateway.app.state.reports.issues = fake
+    await computer.connect()
+    await computer.send(Report(id="r1", title="t", body="b"))
+    res = await computer.recv()
+    assert (res.ok, res.code) == (False, "rate_limited") and fake.opened == []
 
 
 async def test_github_issue_and_sweep():
