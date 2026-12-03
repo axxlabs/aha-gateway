@@ -63,7 +63,7 @@ async def test_reports_are_passed_on_then_rate_limited(gateway, computer):
 
 
 async def test_a_computer_with_no_valid_certificate_sends_no_reports(gateway, computer):
-    """SHA-08: a fresh key is anyone; reports come only from a computer that presented a valid certificate."""
+    """A fresh key is anyone; reports come only from a computer that presented a valid certificate."""
     fake = FakeIssues()
     gateway.app.state.reports.issues = fake
     await computer.connect()

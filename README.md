@@ -37,7 +37,7 @@ your own, separate from the gateway, and list its origin in `SHA_GW_APP_ORIGINS`
 
 `deploy/hetzner/create.sh` sets up a server on Hetzner Cloud the way the hosted gateway runs: a cloud firewall
 (SSH, 80, 443 only), an admin user with your SSH key, no root or password login, automatic security updates,
-then the same compose file. Until your DNS name resolves, the gateway is also served as `<ip>.sslip.io`; take it out of `SHA_SITES` once it does (a name in someone else's DNS, SHA-19).
+then the same compose file. Until your DNS name resolves, the gateway is also served as `<ip>.sslip.io`; take it out of `SHA_SITES` once it does (a name in someone else's DNS).
 The server keeps itself current: `sha-gateway-update release` (a timer, every minute) tests and builds the
 newest signed `release-N` tag and restarts the gateway only once that worked; `sha-gateway-update main <commit>` builds one
 commit of `main` for a staging gateway (`SHA_STAGING_DOMAIN` in the `.env`), with keys and a network of its own

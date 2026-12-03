@@ -66,7 +66,7 @@ class Hub:
         self.conns_per_ip = RateLimiter(rate=1, burst=30)
         self.reports = RateLimiter(rate=5 / 3600, burst=5)  # per computer (SPEC §7.7)
         self.reports_global = RateLimiter(rate=100 / 86400, burst=100)
-        # Per client address (SHA-08): new computer connections, pairing codes asked for, problem reports
+        # Per client address: new computer connections, pairing codes asked for, problem reports
         self.tunnels_per_ip = RateLimiter(rate=10 / 60, burst=10)
         self.codes_per_ip = RateLimiter(rate=10 / 3600, burst=10)
         self.reports_per_ip = RateLimiter(rate=5 / 3600, burst=5)

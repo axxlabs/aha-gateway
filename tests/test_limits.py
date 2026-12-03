@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Axxlabs Limited
-"""Per-address limits behind a proxy (security assessment 2026-12-03, SHA-08)."""
+"""Per-address limits behind a proxy."""
 
 import asyncio
 

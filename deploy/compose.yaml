@@ -15,7 +15,7 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    mem_limit: 1g  # a flood can't take the host down with it (SHA-19)
+    mem_limit: 1g  # a flood can't take the host down with it
     pids_limit: 256
     environment:
       SHA_GW_PUBLIC_URL: https://${SHA_DOMAIN}

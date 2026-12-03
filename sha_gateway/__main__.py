@@ -30,7 +30,7 @@ def main() -> None:
         "ws_max_size": 3_000_000,
         "lifespan": "on",
         # The client's own address, for the per-address limits: the proxy in front (Caddy, on a private network)
-        # says it in X-Forwarded-For; anyone else's header is ignored (security assessment 2026-12-03, SHA-08)
+        # says it in X-Forwarded-For; anyone else's header is ignored
         "proxy_headers": True,
         "forwarded_allow_ips": os.environ.get("SHA_GW_FORWARDED_ALLOW_IPS", PRIVATE_NETWORKS),
     }

@@ -78,7 +78,7 @@ class PairingCodes:
         self._codes.pop(code, None)
 
     def drop_instance(self, instance: str) -> None:
-        """A computer's tunnel closed: its code can't pair anything any more, so it frees its slot (SHA-08)."""
+        """A computer's tunnel closed: its code can't pair anything any more, so it frees its slot."""
         self._codes = {c: p for c, p in self._codes.items() if p.instance != instance}
 
     def _sweep(self, now: float) -> None:

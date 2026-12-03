@@ -52,7 +52,7 @@ if [[ $channel == main ]]; then
 fi
 if [[ $channel == release ]]; then
   # The newest release-N tag signed by a release key (SPEC §10.2), checked against the keys this server was given,
-  # never against anything from the repo. No verified tag, nothing built: never main (SHA-18).
+  # never against anything from the repo. No verified tag, nothing built: never main.
   SIGNERS="${SHA_RELEASE_SIGNERS:-/etc/sha/release-signers}"
   tags="$(git tag -l 'release-*' | sort -V -r)"
   [[ -n $tags ]] || { echo "update.sh: no release tag; nothing built" >&2; exit 1; }
