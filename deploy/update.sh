@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Axxlabs Limited
 # Build and run the gateway for one channel on the hosted server (SPEC §7.2, §10.2):
-#   sha-gateway-update release [--force]         the newest signed release-N tag (main until the first) → `gateway`
+#   sha-gateway-update release [--force]         the newest signed release-N tag (none: nothing built) → `gateway`
 #   sha-gateway-update main <commit> [--force]   that commit of main → `gateway-staging` (compose profile `staging`)
 # release runs from sha-gateway-update@release.timer every minute and does nothing when its tag hasn't moved; main
 # runs only when the developer asks (scripts/staging.sh in sha-root), never on a timer. A new commit is tested and
@@ -52,9 +52,10 @@ if [[ $channel == main ]]; then
 fi
 if [[ $channel == release ]]; then
   # The newest release-N tag signed by a release key (SPEC §10.2), checked against the keys this server was given,
-  # never against anything from the repo. main only while there's no release tag at all.
+  # never against anything from the repo. No verified tag, nothing built: never main (SHA-18).
   SIGNERS="${SHA_RELEASE_SIGNERS:-/etc/sha/release-signers}"
   tags="$(git tag -l 'release-*' | sort -V -r)"
+  [[ -n $tags ]] || { echo "update.sh: no release tag; nothing built" >&2; exit 1; }
   if [[ -n $tags ]]; then
     [[ -s $SIGNERS ]] || { echo "update.sh: no release keys at $SIGNERS; nothing built" >&2; exit 1; }
     for tag in $tags; do
